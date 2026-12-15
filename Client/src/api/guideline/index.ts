@@ -17,7 +17,13 @@ export { CancelablePromise, CancelError } from './core/CancelablePromise';
 export { OpenAPI } from './core/OpenAPI';
 export type { OpenAPIConfig } from './core/OpenAPI';
 
+export type { ClassificationChanges } from './models/ClassificationChanges';
+export type { ClassificationRef } from './models/ClassificationRef';
+export type { GuidelineCheckDto } from './models/GuidelineCheckDto';
 export type { GuidelineDto } from './models/GuidelineDto';
+export type { GuidelineIssue } from './models/GuidelineIssue';
+export type { GuidelineRemovalDto } from './models/GuidelineRemovalDto';
 export type { ProblemDetails } from './models/ProblemDetails';
+export type { RemovedProperty } from './models/RemovedProperty';
 
 export { GuidelineService } from './services/GuidelineService';

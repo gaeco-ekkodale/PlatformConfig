@@ -1,7 +1,13 @@
-# PlatformConfig Service
+# PlatformConfig
 
-Der PlatformConfig Service stellt ein Micro-Frontend zur Plattformkonfiguration im Gaeco-Ökosystem bereit. Er ermöglicht die Konfiguration von Guidelines und Ontologien und wird als Modul in die Gaeco-Shell eingebunden.
+Registers the apps of a gaeco environment and is the admin UI for use cases, apps and the data model.
 
-## Enthaltene Dienste
+- **platform-config-server**: registers every package the AppOrchestrator deploys (Keycloak clients,
+  roles, Kafka rights, inboxes, the models in `gaeco/`) and passes the micro-frontends on to the
+  PluginHost. Carries the labels `orchestrator.platform=true` and `orchestrator.platform.key`; the only
+  service with admin rights in Keycloak (realm `gaeco`) and Kafka.
+- **platform-config-postgres**: PostgreSQL, database `platformconfig`.
+- **platform-config-client**: the App *Platform Config*, mounted at `MOUNT_ROUTE`: use cases, the apps
+  and their use cases, guidelines and ontologies.
 
-- **PlatformConfig Client** (`platformconfig-client`) – Vue-Frontend, eingebunden unter dem Pfad `MOUNT_ROUTE`
+Changes need the role `admin` of the client `core-platform-config`, which the group `Admin` holds.

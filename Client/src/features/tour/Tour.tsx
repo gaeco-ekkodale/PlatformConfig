@@ -8,7 +8,7 @@
 // via any medium, is strictly prohibited except as expressly permitted
 // under that license.
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
 	Box,
 	Button,
@@ -21,7 +21,7 @@ import {
 	Typography,
 	createTheme,
 } from '@mui/material'
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
+import HelpOutlinedIcon from '@mui/icons-material/HelpOutlined'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
@@ -77,13 +77,16 @@ const tourTheme = createTheme({
  */
 const Tour = ({ tourKey, moduleName, panels }: TourProps) => {
 	const { status, markCompleted, markSkipped } = useTourState(tourKey)
-	const [open, setOpen] = useState(false)
+	// Opens itself on the very first visit; afterwards only via the "?" button.
+	const [open, setOpen] = useState(status === 'unseen')
 	const [index, setIndex] = useState(0)
 
-	// Opens itself on the very first visit; afterwards only via the "?" button.
-	useEffect(() => {
+	// Same rule when the status changes later on (adjusted while rendering, not in an effect).
+	const [seenStatus, setSeenStatus] = useState(status)
+	if (status !== seenStatus) {
+		setSeenStatus(status)
 		if (status === 'unseen') setOpen(true)
-	}, [status])
+	}
 
 	const isFirst = index === 0
 	const isLast = index === panels.length - 1
@@ -117,7 +120,7 @@ const Tour = ({ tourKey, moduleName, panels }: TourProps) => {
 							'&:hover': { bgcolor: '#ffffff', color: '#1d4ed8' },
 						}}
 					>
-						<HelpOutlineIcon />
+						<HelpOutlinedIcon />
 					</Fab>
 				</Tooltip>
 			</ThemeProvider>
@@ -164,7 +167,7 @@ const Tour = ({ tourKey, moduleName, panels }: TourProps) => {
 						borderBottom: '1px solid #e2e8f0',
 					}}
 				>
-					<HelpOutlineIcon fontSize='small' sx={{ color: '#1d4ed8' }} />
+					<HelpOutlinedIcon fontSize='small' sx={{ color: '#1d4ed8' }} />
 					<Typography
 						variant='caption'
 						sx={{

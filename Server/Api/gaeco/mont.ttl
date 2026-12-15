@@ -1,0 +1,71 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mont: <https://gaeco.ekkodale.com/ontology/mont#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+### Class Definitions
+### Geometric Place Expressions
+mont:Viewpoint a rdfs:Class ;
+    rdfs:label "Viewpoint" ;
+    rdfs:comment "Represents a viewpoint in the metadata ontology. Deprived of CARAREs 'viewpoints' class. To be treated as 'SP5_Geometric_Place_Expression' of CRMgeo." .
+
+mont:Quickpoint a rdfs:Class ;
+    rdfs:label "Quickpoint" ;
+    rdfs:comment "Represents a quickpoint in the metadata ontology. Deprived of CARAREs 'quickpoint' class. To be treated as 'SP5_Geometric_Place_Expression' of CRMgeo." .
+
+mont:BoundingBox a rdfs:Class ;
+    rdfs:label "BoundingBox" ;
+    rdfs:comment "Represents a bounding box in the metadata ontology. Deprived of CARAREs 'boundingBox' class. To be treated as 'SP5_Geometric_Place_Expression' of CRMgeo." .
+
+mont:OtherGeometry a rdfs:Class ;
+    rdfs:label "OtherGeometry" ;
+    rdfs:comment "Represents another geometry in the metadata ontology. Deprived of CARAREs 'otherGeometries' class. To be treated as 'SP5_Geometric_Place_Expression' of CRMgeo." .
+
+### Information Object
+mont:DigitalResource a rdfs:Class ;
+    rdfs:label "DigitalResource" ;
+    rdfs:comment "Represents a digital resource in the metadata ontology. Deprived of CARAREs 'digitalResource' class. To be treated as 'D1_Digital_Object' of CRMdig." .
+
+mont:Area a rdfs:Class ;
+    rdfs:label "Area" ;
+    rdfs:comment "Represents an area of a digital resource in the metadata ontology. Deprived of CARAREs 'digitalResource' class. To be treated as 'D35_Area' of CRMdig." .
+
+### Context Providing Classes
+mont:Appellation a rdfs:Class ;
+    rdfs:label "Appellation" ;
+    rdfs:comment "Represents an appellation in the metadata ontology. Deprived of CARAREs 'appellation' class. To be treated as 'E41_Appellation' of CIDOC CRM." .
+
+mont:Dimension a rdfs:Class ;
+    rdfs:label "Dimension" ;
+    rdfs:comment "Represents a dimension in the metadata ontology. Deprived of CARAREs 'dimensions' class. To be treated as 'E54_Dimension' of CIDOC CRM." .
+
+### Properties
+mont:isIdentifiedBy a owl:ObjectProperty ;
+    rdfs:label "is identified by" ;
+    rdfs:comment "Enables all metadata classes to be linked with an appellation. To be treated as 'P1_is_identified_by' of CIDOC CRM." ;
+    rdfs:domain mont:DigitalResource, mont:Viewpoint, mont:Quickpoint, mont:BoundingBox, mont:OtherGeometry, mont:Area ;
+    rdfs:range mont:Appellation .
+
+mont:incorporates a owl:ObjectProperty ;
+    rdfs:label "incorporates" ;
+    rdfs:comment "Links a digital Resource to an area. To be treated as 'P165_incorporates' of CIDOC CRM." ;
+    rdfs:domain mont:DigitalResource ;
+    rdfs:range mont:Area .
+
+mont:isAbout a owl:ObjectProperty ;
+    rdfs:label "is about" ;
+    rdfs:comment "Links a digital resource to a geometric place expression. To be treated as 'P129_is_about' of CIDOC CRM." ;
+    rdfs:domain mont:DigitalResource, mont:Area ;
+    rdfs:range mont:Viewpoint, mont:Quickpoint, mont:BoundingBox, mont:OtherGeometry .
+
+mont:hasDimension a owl:ObjectProperty ;
+    rdfs:label "has Dimension" ;
+    rdfs:comment "Links a dimension to a digital resource. To be treated as 'P43_has_dimension' of CIDOC CRM." ;
+    rdfs:domain mont:DigitalResource, mont:Area ;
+    rdfs:range mont:Dimension .
+
+### Property for external Classes
+# mont:identifies a owl:ObjectProperty ;
+#    rdfs:label "identifies" ;
+#    rdfs:comment "Enables all external classes to be linked with an appellation. To be treated as the inverse of 'P1_is_identified_by' of CIDOC CRM." ;
+#    rdfs:domain mont:Appellation ;
+#    rdfs:range rdfs:Class .

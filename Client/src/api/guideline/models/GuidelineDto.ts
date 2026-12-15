@@ -17,7 +17,7 @@
  */
 export type GuidelineDto = {
     /**
-     * The unique identifier of the guideline.
+     * The unique identifier of the guideline, taken from the guideline file's own Identifier.
      */
     id?: string;
     /**
@@ -48,5 +48,29 @@ export type GuidelineDto = {
      * The timestamp when the guideline file was last replaced.
      */
     updatedAt?: string;
+    /**
+     * The classifications the guideline declares; null while not counted yet.
+     */
+    classificationCount?: number | null;
+    /**
+     * The properties the guideline declares; null while not counted yet.
+     */
+    propertyCount?: number | null;
+    /**
+     * The property sets the guideline declares; null while not counted yet.
+     */
+    propertySetCount?: number | null;
+    /**
+     * Who the guideline belongs to: the ID of the package that brought it, or admin.
+     */
+    owner?: string;
+    /**
+     * The package the guideline was archived from; null while it is not archived.
+     */
+    archivedFrom?: string | null;
+    /**
+     * When the guideline was archived; null while it is not archived.
+     */
+    archivedAt?: string | null;
 };
 

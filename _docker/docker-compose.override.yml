@@ -1,0 +1,55 @@
+# Copyright (c) 2025 Ekkodale GmbH. All rights reserved.
+#
+# This file is part of the gaeco platform system.
+#
+# Use of this file is governed by the terms of the license
+# in LICENSE.md at the root of this repository.
+# Unauthorized copying, modification, distribution, or use of this file,
+# via any medium, is strictly prohibited except as expressly permitted
+# under that license.
+
+# Local development: published host ports, http/localhost URLs and build-from-source.
+# `docker compose up` merges this file with docker-compose.yml, and the job package of
+# tools-app-registry merges both into the packaged -local variant. The package keeps the
+# build: sections; harmless, because the orchestrator pulls the image first and only falls
+# back to build (which then no-ops on the missing context) if the pull fails.
+name: platformconfig
+services:
+  platform-config-postgres:
+    restart: "no"
+    ports:
+      - "127.0.0.1:6435:5432"
+
+  platform-config-server:
+    build:
+      context: ..
+      dockerfile: Server/Api/Dockerfile
+      secrets:
+        - nugetconfig
+    restart: "no"
+    ports:
+      - "127.0.0.1:5134:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Keycloak__Host: ${KEYCLOAK_URL}
+      # Local mode: the snapshot creates the clients of locally started containers that Keycloak lacks,
+      # backends with the secret of their label app.client.secret, and PUT /api/apps/{packageId}/models uploads a
+      # package's models (only in Development).
+      Apps__CreateMissingClients: "true"
+
+  platform-config-client:
+    build:
+      context: ../Client
+      dockerfile: _docker/Dockerfile
+    restart: "no"
+    ports:
+      - "127.0.0.1:3133:80"
+    environment:
+      VITE_GUIDELINE_API_URL: http://${GUIDELINE_SERVER_HOSTNAME}
+      VITE_ONTOLOGY_API_URL: http://${ONTOLOGY_SERVER_HOSTNAME}
+      VITE_PLATFORMCONFIG_API_URL: http://localhost:5134
+      VITE_USECASE_API_URL: http://${USECASE_SERVER_HOSTNAME}
+
+secrets:
+  nugetconfig:
+    file: ../../_docker/docker-compose-files/nuget.config

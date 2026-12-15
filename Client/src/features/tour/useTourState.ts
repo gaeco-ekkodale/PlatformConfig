@@ -8,7 +8,7 @@
 // via any medium, is strictly prohibited except as expressly permitted
 // under that license.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 export type TourStatus = 'unseen' | 'completed' | 'skipped'
 
@@ -44,12 +44,15 @@ const writeStatus = (key: string, status: TourStatus): void => {
  */
 export const useTourState = (tourKey: string) => {
 	const key = storageKeyFor(tourKey)
-	const [status, setStatus] = useState<TourStatus>('completed')
+	// readStatus never throws, so a blocked localStorage cannot break the first render.
+	const [status, setStatus] = useState<TourStatus>(() => readStatus(key))
 
-	// Read after mount so a blocked localStorage cannot break the first render.
-	useEffect(() => {
+	// Re-read when the tour key changes (adjusted while rendering instead of in an effect).
+	const [statusKey, setStatusKey] = useState(key)
+	if (key !== statusKey) {
+		setStatusKey(key)
 		setStatus(readStatus(key))
-	}, [key])
+	}
 
 	const persist = useCallback(
 		(next: TourStatus) => {

@@ -9,12 +9,11 @@
 // under that license.
 
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { AuthProvider, useAuth } from "react-oidc-context";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import App from "./App";
 import MockHostNavigation from "./components/MockHostNavigation";
-import { SnackbarProvider } from "./context/SnackbarProvider";
 
 const test_with_auth = false; // TODO: Set to true to enable authentication if your Backend is secured with Keycloak
 /**
@@ -67,7 +66,8 @@ const userManager = new UserManager({
  */
 const AuthenticatedApp = () => {
   const auth = useAuth();
-  const [hasTriedSignin, setHasTriedSignin] = useState(false);
+  // A ref, not state: it only guards against a second redirect and must not re-render.
+  const hasTriedSignin = useRef(false);
 
   // Effect to check authentication status
   useEffect(() => {
@@ -78,12 +78,12 @@ const AuthenticatedApp = () => {
         auth.isAuthenticated || // Not authenticated
         auth.activeNavigator || // No active navigation
         auth.isLoading || // Not in loading state
-        hasTriedSignin // No login attempt yet
+        hasTriedSignin.current // No login attempt yet
       )
     ) {
       // Redirect to login
       auth.signinRedirect();
-      setHasTriedSignin(true);
+      hasTriedSignin.current = true;
     }
   }, [auth.isAuthenticated, auth.activeNavigator, auth.isLoading]);
 
@@ -126,9 +126,7 @@ const AuthenticatedApp = () => {
           (auth.isAuthenticated && auth.user?.access_token) ||
           !test_with_auth ? (
             <MockHostLayout>
-              <SnackbarProvider>
-                <App />
-              </SnackbarProvider>
+              <App />
             </MockHostLayout>
           ) : (
             // Otherwise show a loading indicator

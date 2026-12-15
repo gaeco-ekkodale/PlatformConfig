@@ -8,18 +8,23 @@
 # via any medium, is strictly prohibited except as expressly permitted
 # under that license.
 
-packageId: platformconfig-service
+packageId: core-platform-config
 version: 1.0.0
 name: PlatformConfig Service
-description: "Gaeco PlatformConfig Service - Micro-frontend for platform configuration in the Gaeco ecosystem."
+description: "Gaeco PlatformConfig Service - registers the apps of the environment (orchestrator.platform) and the micro-frontend for the data model and the apps."
 dockerComposeFile: "docker-compose.yml"
 envSchemaFile: ".env.schema.yaml"
 iconFile: "platform-config.svg"
 readmeFile: "README.md"
-documentationUrl: "https://dev.azure.com/ekkodale/gaeco/_wiki/wikis/PlatformConfig%20Wiki?wikiVersion=GBdev&pagePath=/developer"
-repositoryUrl: "https://dev.azure.com/ekkodale/gaeco/_git/PlatformConfig"
+documentationUrl: "https://github.com/gaeco-ekkodale/PlatformConfig/tree/main/docs"
+repositoryUrl: "https://github.com/gaeco-ekkodale/PlatformConfig"
 isPrivate: true
 tags:
   - gaeco
   - platformconfig
   - plugin
+dependencies:
+  - name: general-services
+    version: 1.0.0
+  - name: keycloak
+    version: 1.0.0

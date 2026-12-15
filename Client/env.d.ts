@@ -10,6 +10,8 @@ export const ENV_SCHEMA = {
 	VITE_MOUNT_PATH: null,
 	VITE_GUIDELINE_API_URL: null,
 	VITE_ONTOLOGY_API_URL: null,
+	VITE_PLATFORMCONFIG_API_URL: null,
+	VITE_USECASE_API_URL: null,
 } as const
 
 // Variables only used in StandaloneApp (local development / standalone mode).
@@ -33,6 +35,7 @@ type GeneratedEnv = {
 }
 
 declare global {
+	// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 	interface ImportMetaEnv extends GeneratedEnv {}
 	interface ImportMeta {
 		readonly env: ImportMetaEnv

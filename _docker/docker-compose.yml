@@ -9,18 +9,110 @@
 # under that license.
 
 services:
-  platformconfig-client:
-    image: ${IMAGE_BASE_PATH}/platformconfig-client:${PLATFORMCONFIG_CLIENT_TAG}
-    expose:
-      - 80
+  platform-config-postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PLATFORMCONFIG_POSTGRES_PASSWORD}
+      POSTGRES_DB: platformconfig
+    volumes:
+      # Long "type: bind" form so `docker compose config --no-path-resolution` keeps
+      # the ${VOLUME_BASE_PATH} source intact (short form gets mis-typed as a volume).
+      - type: bind
+        source: ${VOLUME_BASE_PATH}/platformconfig/postgres/
+        # PG18 image keeps its data in /var/lib/postgresql/18/docker (major-version subdirectory).
+        target: /var/lib/postgresql
+    networks:
+      - internal
+    healthcheck:
+      # Every check starts a process in the container: often while starting, rarely once healthy.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-d", "platformconfig", "-U", "postgres"]
+      interval: 5m
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+      start_interval: 2s
+
+  platform-config-server:
+    image: ${IMAGE_BASE_PATH}/platform-config-server:${PLATFORMCONFIG_SERVER_TAG}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Keycloak__Host: https://${KEYCLOAK_SERVER_HOSTNAME}
+      Keycloak__Realm: ${KEYCLOAK_REALM}
+      # The server's own client: admin of the realm, of Kafka and of the Guideline and Ontology Service.
+      Keycloak__ClientId: ${PLATFORMCONFIG_SERVER_CLIENT_ID}
+      Keycloak__ClientSecret: ${PLATFORMCONFIG_SERVER_CLIENT_SECRET}
+      # The PluginHost's clients, which the token exchange needs set up.
+      Keycloak__PluginHostClientId: ${PLUGINHOST_SERVER_CLIENT_ID}
+      Keycloak__ShellClientId: ${PLUGINHOST_CLIENT_CLIENT_ID}
+      Kafka__Address: ${KAFKA_ADDRESS}
+      # The broker login fetches its token inside the Docker network; Keycloak__Host stays public for Swagger.
+      Kafka__TokenEndpoint: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token
+      PluginHost__Url: ${PLUGINHOST_SERVER_URL}
+      Models__GuidelineUrl: ${GUIDELINE_SERVER_URL}
+      Models__OntologyUrl: ${ONTOLOGY_SERVER_URL}
+      # The content of the models, one file per SHA-256; the database keeps hash and size.
+      Models__StorageFolder: /data/models
+      Postgres__Host: platform-config-postgres
+      Postgres__Port: 5432
+      Postgres__Database: platformconfig
+      Postgres__User: postgres
+      Postgres__Password: ${PLATFORMCONFIG_POSTGRES_PASSWORD}
+      # The AppOrchestrator sends it as X-Platform-Key with the app registration and the snapshot; it reads it from
+      # the label orchestrator.platform.key below.
+      Registration__Key: ${PLATFORMCONFIG_REGISTRATION_KEY}
+    volumes:
+      - type: bind
+        source: ${VOLUME_BASE_PATH}/platformconfig/server/
+        target: /data
+    networks:
+      - internal
+      - gaeco-network
+      - traefik-proxy
+    depends_on:
+      platform-config-postgres:
+        condition: service_healthy
+    healthcheck:
+      # Every check starts a process in the container: often while starting, rarely once healthy.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/80 && echo -e 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"]
+      interval: 5m
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+      start_interval: 2s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-proxy"
+      - "traefik.http.routers.${STACK_NAME}-server.rule=Host(`platformconfig.api.${DOMAIN}`)"
+      - "traefik.http.routers.${STACK_NAME}-server.entrypoints=https"
+      - "traefik.http.routers.${STACK_NAME}-server.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${STACK_NAME}-server.loadbalancer.server.port=80"
+      # The AppOrchestrator registers the packages of this environment here and sends the snapshot here.
+      - "orchestrator.platform=true"
+      - "orchestrator.platform.key=${PLATFORMCONFIG_REGISTRATION_KEY}"
+
+  platform-config-client:
+    image: ${IMAGE_BASE_PATH}/platform-config-client:${PLATFORMCONFIG_CLIENT_TAG}
+    restart: unless-stopped
     environment:
       VITE_MOUNT_PATH: ${MOUNT_ROUTE}
       VITE_GUIDELINE_API_URL: https://${GUIDELINE_SERVER_HOSTNAME}
       VITE_ONTOLOGY_API_URL: https://${ONTOLOGY_SERVER_HOSTNAME}
+      VITE_PLATFORMCONFIG_API_URL: https://platformconfig.api.${DOMAIN}
+      VITE_USECASE_API_URL: https://${USECASE_SERVER_HOSTNAME}
     networks:
       - gaeco-network
     labels:
-      "app.mfe.id": "app-platformconfig"
+      # The module's client core-platform-config, also the server's (Keycloak__ClientId): the Guideline and Ontology
+      # Service and the PlatformConfig Server check its role admin; the UseCase Service takes any token of the realm
+      # with its audience.
+      "app.client": "core-platform-config"
+      "app.client.role.admin": "Darf das Datenmodell ändern (Ontologien und Guidelines), Use Cases und die Apps verwalten"
+      # The servers it calls (VITE_*_API_URL above): its exchanged token names them in aud. The PlatformConfig Server
+      # accepts the token of core-platform-config itself.
+      "app.client.audiences": "core-guideline,core-ontology,core-use-case"
       "app.mfe.displayName": "Platform Config"
       "app.mfe.description": "Platform Config Application"
       "app.mfe.iconPath": "/platform-config.svg"
@@ -29,6 +121,10 @@ services:
       "app.mfe.route": "${MOUNT_ROUTE}"
 
 networks:
+  internal:
   gaeco-network:
     name: ${ENVIRONMENT_NETWORK}
+    external: true
+  traefik-proxy:
+    name: ${TRAEFIK_NETWORK}
     external: true

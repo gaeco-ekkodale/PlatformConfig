@@ -17,7 +17,10 @@ export { CancelablePromise, CancelError } from './core/CancelablePromise';
 export { OpenAPI } from './core/OpenAPI';
 export type { OpenAPIConfig } from './core/OpenAPI';
 
+export type { OntologyCheckDto } from './models/OntologyCheckDto';
 export type { OntologyDto } from './models/OntologyDto';
+export type { OntologyIssue } from './models/OntologyIssue';
+export type { OntologyRemovalDto } from './models/OntologyRemovalDto';
 export type { ProblemDetails } from './models/ProblemDetails';
 
 export { OntologyService } from './services/OntologyService';

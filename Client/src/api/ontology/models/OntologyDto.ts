@@ -22,5 +22,33 @@ export type OntologyDto = {
     etag?: string | null;
     createdAt?: string;
     updatedAt?: string;
+    /**
+     * The classes the ontology declares; null while not counted yet.
+     */
+    classCount?: number | null;
+    /**
+     * The predicates the ontology declares; null while not counted yet.
+     */
+    predicateCount?: number | null;
+    /**
+     * The relations between classes the ontology declares; null while not counted yet.
+     */
+    relationCount?: number | null;
+    /**
+     * The IRI the file declares the ontology under (owl:Ontology); null when it declares none or is not read yet.
+     */
+    iri?: string | null;
+    /**
+     * Who the ontology belongs to: the ID of the package that brought it, or admin.
+     */
+    owner?: string;
+    /**
+     * The package the ontology was archived from; null while it is not archived.
+     */
+    archivedFrom?: string | null;
+    /**
+     * When the ontology was archived; null while it is not archived.
+     */
+    archivedAt?: string | null;
 };
 
