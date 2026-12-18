@@ -176,7 +176,7 @@ public class AppLabelsTests
     [Theory]
     [InlineData("usecase")]
     [InlineData("use-case")]
-    [InlineData("tools-app-registry")]
+    [InlineData("tools-example")]
     [InlineData("core")]
     [InlineData("app-")]
     [InlineData("core-Usecase")]

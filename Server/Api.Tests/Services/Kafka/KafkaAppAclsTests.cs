@@ -161,7 +161,7 @@ public class KafkaAppAclsTests
     [Theory]
     [InlineData("access")]
     [InlineData("map-client")]
-    [InlineData("tools-app-registry")]
+    [InlineData("tools-example")]
     [InlineData("app-")]
     [InlineData("core-")]
     [InlineData("app-access.public")]

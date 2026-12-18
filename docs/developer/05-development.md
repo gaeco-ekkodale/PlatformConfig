@@ -17,8 +17,9 @@ docker compose up -d --build     # docker-compose.yml + docker-compose.override.
 | `platform-config-client` (App) | 3133 |
 | `platform-config-postgres` | 6435 |
 
-Building the server image needs `../../_docker/docker-compose-files/nuget.config` (compose secret
-`nugetconfig`).
+Building the server image needs a nuget.config for the `Gaeco.*` packages (compose secret
+`nugetconfig`, file `_docker/nuget.config`): copy
+`_docker/nuget.config.example` to `_docker/nuget.config` and add a GitHub token with `read:packages`.
 
 Server and client alone:
 
